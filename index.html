@@ -172,7 +172,7 @@
       return num.toString();
     }
 
-    function openVideo(videoObj, viewSpanId) {
+function openVideo(videoObj, viewSpanId) {
       if (!videoObj || !videoObj.videoLink) return;
       const cleanUrl = videoObj.videoLink.replace(/^\(|\)$/g, '').trim();
 
@@ -189,9 +189,9 @@
         fetch(`${VIEW_COUNTER_API}?title=${encodeURIComponent(videoObj.title)}`, { mode: 'no-cors' }).catch(() => {});
       }
 
-      // Open external browser (works in both Telegram Mini App and Web Browser)
+      // Open video directly in a new tab / external browser (avoids "refused to connect")
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
-        window.Telegram.WebApp.openLink(cleanUrl);
+        window.Telegram.WebApp.openLink(cleanUrl, { try_instant_view: false });
       } else {
         window.open(cleanUrl, '_blank', 'noopener,noreferrer');
       }
