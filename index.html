@@ -41,7 +41,7 @@
     }
     .search-box:focus { border-color: #f97316; }
 
-    /* OTT Platform Tabs (Tube Style) */
+    /* OTT Platform Tabs */
     .tabs {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
       scrollbar-width: none;
@@ -55,7 +55,7 @@
     .tab:hover { border-color: #f97316; color: #fff; }
     .tab.active { background: #f97316; border-color: #f97316; color: #ffffff; }
 
-    /* Video Grid (Tube Layout) */
+    /* Video Grid */
     .section-title {
       padding: 0 16px 10px; font-size: 15px; font-weight: 700;
       color: #e2e8f0; display: flex; justify-content: space-between; align-items: center;
@@ -69,7 +69,7 @@
       .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 12px; }
     }
 
-    /* Tube Video Card */
+    /* Video Card */
     .card {
       background: #111624; border-radius: 7px; overflow: hidden;
       border: 1px solid #1c2538; cursor: pointer; transition: transform 0.15s;
@@ -142,7 +142,7 @@
       position: absolute; inset: 0; width: 100%; height: 100%; border: none;
     }
 
-    /* Telegram Smart Preview Card (No Streaming Blocked Error) */
+    /* Telegram Smart Launcher Card */
     .tg-preview {
       display: none; flex-direction: column; align-items: center; text-align: center;
       padding: 18px;
@@ -155,7 +155,8 @@
       font-size: 12.5px; color: #94a3b8; margin-bottom: 14px;
     }
     .play-now-btn {
-      display: inline-block; width: 100%; background: linear-gradient(135deg, #f97316, #ea580c);
+      display: block; width: 100%; text-decoration: none;
+      background: linear-gradient(135deg, #f97316, #ea580c);
       color: #fff; border: none; padding: 14px 20px; border-radius: 8px;
       font-size: 16px; font-weight: 800; cursor: pointer;
       box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
@@ -211,7 +212,7 @@
         <button class="close-btn" onclick="closePlayer()">✕ Close</button>
       </div>
 
-      <!-- Desktop/Web Browser In-Page Player -->
+      <!-- PC / Standard Browser In-Page Player -->
       <div id="webIframeWrap" class="iframe-wrap">
         <iframe id="videoFrame"
                 src=""
@@ -222,12 +223,12 @@
         </iframe>
       </div>
 
-      <!-- Telegram Mini App Smooth Launcher (Avoids Streaming Blocked Error) -->
+      <!-- Telegram (Channel + Bot) Safe External Launcher -->
       <div id="tgPreviewWrap" class="tg-preview">
         <img id="tgThumb" src="" alt="Preview" />
         <div id="tgMeta" class="tg-meta"></div>
-        <button id="tgWatchBtn" class="play-now-btn">▶️ Watch Full Video (HD)</button>
-        <div class="tg-tip">💡 বাটনে ক্লিক করলে ভিডিও প্লেয়ার ওপেন হবে। অ্যাড এলে একবার ব্যাক চাপুন।</div>
+        <a id="tgWatchBtn" href="#" target="_blank" rel="noopener noreferrer" class="play-now-btn">▶️ Watch Full Video (HD)</a>
+        <div class="tg-tip">💡 বাটনে ক্লিক করলে নতুন ট্যাবে প্লেয়ার ওপেন হবে—মূল পেজ আর আটকে যাবে না।</div>
       </div>
     </div>
   </div>
@@ -236,7 +237,12 @@
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQWZsemQxHPHQ_d7A0Ycu8ApHsJ-LMhEGTntmyhbzC-ScRMNqE45gqQClTnpzQXnTqhyx8iU3ZRJSbF/pub?gid=0&single=true&output=csv";
     const VIEW_COUNTER_API = "https://script.google.com/macros/s/AKfycbxL3_cpBvcaW3q3_-1Lh70MXkDci4BZQxdOqyKfLA_YHk0uia-bzU-Go-8bh1oRKAbV/exec";
 
-    const isTelegramMiniApp = Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
+    // Detects BOTH Telegram Mini App AND Telegram Channel In-App Browser (iOS & Android)
+    const isInsideTelegram = Boolean(
+      (window.Telegram && window.Telegram.WebApp && (window.Telegram.WebApp.initData || (window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== 'unknown'))) ||
+      /Telegram/i.test(navigator.userAgent) ||
+      typeof window.TelegramWebviewProxy !== 'undefined'
+    );
 
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
@@ -269,7 +275,7 @@
         if (spanEl) spanEl.innerText = `👁️ ${formatViews(videoObj.rawViews)} views`;
       }
 
-      // Send background request to Google Apps Script to update Sheet
+      // Update Google Sheet view counter
       if (VIEW_COUNTER_API) {
         fetch(`${VIEW_COUNTER_API}?title=${encodeURIComponent(videoObj.title)}`, { mode: 'no-cors' }).catch(() => {});
       }
@@ -283,19 +289,25 @@
       titleEl.innerText = videoObj.title;
       modal.classList.add('open');
 
-      if (isTelegramMiniApp) {
-        // Inside Telegram Mini App: Show rich preview & clean launch button to prevent "Streaming Blocked"
+      if (isInsideTelegram) {
+        // Inside Telegram (Channel link OR Mini App): Prevent ad hijack & Streaming Blocked
         webWrap.style.display = 'none';
         frame.src = '';
         tgWrap.style.display = 'flex';
 
         document.getElementById('tgThumb').src = videoObj.cleanThumb || 'https://placehold.co/640x360/131a29/f97316?text=XADDAPLAY';
         document.getElementById('tgMeta').innerText = `${videoObj.ottName} • ${videoObj.quality || 'HD'} • ${videoObj.vidDuration}`;
-        document.getElementById('tgWatchBtn').onclick = () => {
-          window.Telegram.WebApp.openLink(cleanUrl);
+
+        const watchBtn = document.getElementById('tgWatchBtn');
+        watchBtn.href = cleanUrl;
+        watchBtn.onclick = (e) => {
+          if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+            e.preventDefault();
+            window.Telegram.WebApp.openLink(cleanUrl, { try_instant_view: false });
+          }
         };
       } else {
-        // Inside Standard Web Browser: Play directly inside the page modal
+        // PC / External Browser: Play directly inside the page modal
         tgWrap.style.display = 'none';
         webWrap.style.display = 'block';
         frame.src = cleanUrl;
