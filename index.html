@@ -41,7 +41,7 @@
     }
     .search-box:focus { border-color: #f97316; }
 
-    /* OTT Platform Tabs */
+    /* OTT Platform Tabs (Tube Style) */
     .tabs {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
       scrollbar-width: none;
@@ -55,7 +55,7 @@
     .tab:hover { border-color: #f97316; color: #fff; }
     .tab.active { background: #f97316; border-color: #f97316; color: #ffffff; }
 
-    /* Video Grid */
+    /* Video Grid (Tube Layout) */
     .section-title {
       padding: 0 16px 10px; font-size: 15px; font-weight: 700;
       color: #e2e8f0; display: flex; justify-content: space-between; align-items: center;
@@ -69,7 +69,7 @@
       .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 12px; }
     }
 
-    /* Video Card */
+    /* Tube Video Card */
     .card {
       background: #111624; border-radius: 7px; overflow: hidden;
       border: 1px solid #1c2538; cursor: pointer; transition: transform 0.15s;
@@ -110,44 +110,6 @@
     .watch-tag { color: #f97316; font-weight: 700; }
 
     .status { text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 14px; }
-
-    /* Player Modal */
-    .player-modal {
-      display: none; position: fixed; inset: 0; background: rgba(5, 8, 15, 0.94);
-      z-index: 999; flex-direction: column; justify-content: center; align-items: center;
-      padding: 16px;
-    }
-    .player-modal.open { display: flex; }
-    .player-box {
-      width: 100%; max-width: 760px; background: #111624;
-      border: 1px solid #26334d; border-radius: 12px; overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-    }
-    .player-header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 16px; background: #161f33; border-bottom: 1px solid #26334d;
-    }
-    .player-title {
-      font-size: 14.5px; font-weight: 700; color: #fff;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px;
-    }
-    .close-btn {
-      background: #ef4444; color: #fff; border: none; padding: 6px 12px;
-      border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
-    }
-    .iframe-wrap {
-      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
-    }
-    .iframe-wrap iframe {
-      position: absolute; inset: 0; width: 100%; height: 100%; border: none;
-    }
-    .player-footer {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 16px; background: #131a29; font-size: 12px; color: #94a3b8;
-    }
-    .ext-link {
-      color: #38bdf8; text-decoration: none; font-weight: 700;
-    }
   </style>
 </head>
 <body>
@@ -160,7 +122,7 @@
   </header>
 
   <div class="notice">
-    <b>নির্দেশনা:</b> ভিডিও প্লে করার সময় অ্যাড এলে ব্যাক বাটন চাপুন। অ্যাড-ফ্রি দেখতে <b>Brave Browser</b> ব্যবহার করুন।
+    <b>নির্দেশনা:</b> ভিডিও প্লে করার সময় অ্যাড এলে ব্যাক বাটন চাপুন। অ্যাড-ফ্রি দেখতে <b>Brave Browser</b> ব্যবহার করুন।
   </div>
 
   <div class="controls">
@@ -175,7 +137,6 @@
       <button class="tab" onclick="setFilter('kooku', this)">Kooku</button>
       <button class="tab" onclick="setFilter('series', this)">Web Series</button>
       <button class="tab" onclick="setFilter('short', this)">Short Film</button>
-      <button class="tab" onclick="setFilter('uncut', this)">Uncut Web Series</button>
     </div>
   </div>
 
@@ -187,32 +148,11 @@
   <div id="videoGrid" class="grid"></div>
   <div id="statusMsg" class="status">ভিডিও লোড হচ্ছে...</div>
 
-  <!-- In-Page Video Player Modal -->
-  <div id="playerModal" class="player-modal">
-    <div class="player-box">
-      <div class="player-header">
-        <div id="modalTitle" class="player-title">Loading...</div>
-        <button class="close-btn" onclick="closePlayer()">✕ Close</button>
-      </div>
-      <div class="iframe-wrap">
-        <iframe id="videoFrame"
-                src=""
-                allow="autoplay; fullscreen; picture-in-picture"
-                allowfullscreen
-                sandbox="allow-scripts allow-same-origin allow-presentation">
-        </iframe>
-      </div>
-      <div class="player-footer">
-        <span>ভিডিও লোড না হলে:</span>
-        <a id="externalFallback" href="#" target="_blank" class="ext-link">Open in Browser ↗</a>
-      </div>
-    </div>
-  </div>
-
   <script>
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQWZsemQxHPHQ_d7A0Ycu8ApHsJ-LMhEGTntmyhbzC-ScRMNqE45gqQClTnpzQXnTqhyx8iU3ZRJSbF/pub?gid=0&single=true&output=csv";
     const VIEW_COUNTER_API = "https://script.google.com/macros/s/AKfycbxL3_cpBvcaW3q3_-1Lh70MXkDci4BZQxdOqyKfLA_YHk0uia-bzU-Go-8bh1oRKAbV/exec";
 
+    // Initialize Telegram WebApp if opened inside Telegram
     if (window.Telegram && window.Telegram.WebApp) {
       window.Telegram.WebApp.ready();
       window.Telegram.WebApp.expand();
@@ -236,6 +176,7 @@
       if (!videoObj || !videoObj.videoLink) return;
       const cleanUrl = videoObj.videoLink.replace(/^\(|\)$/g, '').trim();
 
+      // Increment view count in UI immediately
       const currentNum = parseInt((videoObj.rawViews || '0').toString().replace(/[^0-9]/g, ''), 10);
       if (!isNaN(currentNum) && !/[kKmM]/.test(videoObj.rawViews.toString())) {
         videoObj.rawViews = (currentNum + 1).toString();
@@ -243,26 +184,17 @@
         if (spanEl) spanEl.innerText = `👁️ ${formatViews(videoObj.rawViews)} views`;
       }
 
+      // Send background request to Google Apps Script to update Sheet
       if (VIEW_COUNTER_API) {
         fetch(`${VIEW_COUNTER_API}?title=${encodeURIComponent(videoObj.title)}`, { mode: 'no-cors' }).catch(() => {});
       }
 
-      const modal = document.getElementById('playerModal');
-      const frame = document.getElementById('videoFrame');
-      const titleEl = document.getElementById('modalTitle');
-      const extBtn = document.getElementById('externalFallback');
-
-      titleEl.innerText = videoObj.title;
-      frame.src = cleanUrl;
-      extBtn.href = cleanUrl;
-      modal.classList.add('open');
-    }
-
-    function closePlayer() {
-      const modal = document.getElementById('playerModal');
-      const frame = document.getElementById('videoFrame');
-      frame.src = '';
-      modal.classList.remove('open');
+      // Open external browser (works in both Telegram Mini App and Web Browser)
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+        window.Telegram.WebApp.openLink(cleanUrl);
+      } else {
+        window.open(cleanUrl, '_blank', 'noopener,noreferrer');
+      }
     }
 
     function parseCSV(text) {
@@ -287,10 +219,10 @@
       try {
         const res = await fetch(SHEET_CSV_URL + '&t=' + Date.now());
         const csv = await res.text();
-        allVideos = parseCSV(csv).filter(v => v.title && v.videoLink).reverse();
+        allVideos = parseCSV(csv).filter(v => v.title && v.videoLink);
         renderVideos(allVideos);
       } catch (e) {
-        document.getElementById('statusMsg').innerText = "ভিডিও লোড করতে সমস্যা হয়েছে।";
+        document.getElementById('statusMsg').innerText = "ভিডিও লোড করতে সমস্যা হয়েছে।";
       }
     }
 
@@ -303,7 +235,7 @@
 
       if (!list.length) {
         status.style.display = 'block';
-        status.innerText = "এই ক্যাটাগরিতে কোনো ভিডিও পাওয়া যায়নি।";
+        status.innerText = "এই ক্যাটাগরিতে কোনো ভিডিও পাওয়া যায়নি।";
         return;
       }
       status.style.display = 'none';
