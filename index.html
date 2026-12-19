@@ -219,7 +219,7 @@ function openVideo(videoObj, viewSpanId) {
       try {
         const res = await fetch(SHEET_CSV_URL + '&t=' + Date.now());
         const csv = await res.text();
-        allVideos = parseCSV(csv).filter(v => v.title && v.videoLink);
+        allVideos = parseCSV(csv).filter(v => v.title && v.videoLink).reverse();
         renderVideos(allVideos);
       } catch (e) {
         document.getElementById('statusMsg').innerText = "ভিডিও লোড করতে সমস্যা হয়েছে।";
